@@ -1,0 +1,137 @@
+/* New Minimal extras on top of Tailwind for a modern UI */
+:root { color-scheme: dark; } /* Indica al navegador que prefiera el esquema oscuro */
+
+/* Botones */
+.btn-new {
+  @apply inline-flex items-center justify-center rounded-lg bg-primary text-white px-5 py-2.5 text-sm font-medium shadow-md hover:bg-indigo-600 transition-all duration-200 ease-in-out;
+}
+.btn-ghost-new {
+  @apply bg-secondary text-textlight border border-secondary/50 hover:bg-slate-700 hover:border-primary transition-all duration-200 ease-in-out rounded-lg px-5 py-2.5 text-sm font-medium;
+}
+
+/* Inputs */
+.input-new {
+  @apply w-full rounded-lg border border-secondary/50 bg-slate-700 px-4 py-2.5 text-sm text-textlight shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 ease-in-out;
+}
+.input-new::placeholder {
+  @apply text-textdark;
+}
+
+/* Estilo para las opciones dentro de los select */
+.input-new option {
+  @apply bg-slate-700 text-textlight;
+}
+/* Estilo para el hover/focus de las opciones (puede variar según el navegador) */
+.input-new option:hover,
+.input-new option:focus {
+  @apply bg-primary text-white;
+}
+
+
+/* Tarjetas (Cards) */
+.card-new {
+  @apply rounded-xl border border-secondary/50 bg-secondary shadow-lg;
+}
+.card-header-new {
+  @apply flex items-center justify-between px-5 py-3 border-b border-secondary/50;
+}
+.card-title-new {
+  @apply text-lg font-semibold flex items-center text-textlight;
+}
+.card-body-new {
+  @apply p-5;
+}
+
+/* Badges */
+.badge-new {
+  @apply inline-flex items-center rounded-full border border-secondary/50 bg-slate-700 px-3 py-1 text-xs font-medium text-textlight;
+}
+
+/* Pestañas (Tabs) */
+.tab-btn-new {
+  @apply px-4 py-2 rounded-lg text-textdark hover:text-textlight hover:bg-primary/20 transition-all duration-200 ease-in-out;
+}
+.tab-btn-new[aria-selected='true'] {
+  @apply bg-primary text-white shadow-md;
+}
+
+/* Estilos específicos para elementos dentro de renderers */
+#teams-list .rounded-xl {
+  @apply bg-secondary border-secondary/50;
+}
+#teams-list .rounded-xl.ring-2 {
+  @apply ring-primary ring-offset-2 ring-offset-background;
+}
+#teams-list .badge { /* Mantener esta clase para el badge dentro del renderTeams */
+  @apply bg-slate-700 border-secondary/50 text-textlight;
+}
+#teams-list .select-team {
+  @apply text-primary hover:bg-primary/10;
+}
+#teams-list .delete-team {
+  @apply text-rose-500 hover:bg-rose-500/10;
+}
+
+#members-list li {
+  @apply text-textlight;
+}
+#members-list li button {
+  @apply text-rose-500 hover:bg-rose-500/10;
+}
+
+#sprints-list .rounded-xl {
+  @apply bg-secondary border-secondary/50 text-textlight;
+}
+#sprints-list .rounded-xl .text-xs {
+  @apply text-textdark;
+}
+#sprints-list .rounded-xl button {
+  @apply text-rose-500 hover:bg-rose-500/10;
+}
+
+#stories-list .rounded-xl {
+  @apply bg-secondary border-secondary/50 text-textlight;
+}
+#stories-list .rounded-xl .text-xs {
+  @apply text-textdark;
+}
+#stories-list .rounded-xl p {
+  @apply text-textdark;
+}
+#stories-list .rounded-xl .badge { /* Mantener esta clase para el badge dentro del renderStories */
+  @apply bg-slate-700 border-secondary/50 text-textlight;
+}
+#stories-list .rounded-xl button {
+  @apply text-rose-500 hover:bg-rose-500/10;
+}
+
+#story-detail .rounded-xl {
+  @apply bg-slate-700 border-secondary/50 text-textlight;
+}
+#story-detail .rounded-xl .text-xs {
+  @apply text-textdark;
+}
+
+#votes-grid .rounded-xl {
+  @apply bg-slate-700 border-secondary/50 text-textlight;
+}
+#votes-grid .rounded-xl .font-medium {
+  @apply text-textlight;
+}
+#votes-grid .rounded-xl .text-xl {
+  @apply text-primary; /* Color para el voto revelado/marcado */
+}
+#votes-grid .vote {
+  @apply bg-slate-800 text-textlight border border-slate-700 hover:bg-primary hover:text-white hover:border-primary transition-all duration-150 ease-in-out;
+}
+
+#stats {
+  @apply text-textlight;
+}
+#stats b {
+  @apply text-primary;
+}
+
+/* Accessibility helpers */
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0 }
+.focus-visible\:ring:focus-visible { box-shadow: 0 0 0 2px var(--primary), 0 0 0 4px rgba(79, 70, 229, 0.5) } /* Anillo de enfoque personalizado */

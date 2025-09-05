@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Planning Poker · Estilo Moderno</title>
+    <meta name="description" content="App de Planning Poker con Supabase: historias de usuario, sprints, equipo y estimación. Estilo renovado." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z'/%3E%3C/svg%3E" />
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Montserrat', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+              mono: ['Fira Code', 'monospace']
+            },
+            colors: {
+              primary: '#4F46E5', // Indigo
+              secondary: '#1E293B', // Slate-800
+              accent: '#FACC15', // Amber
+              background: '#0F172A', // Slate-900
+              textlight: '#E2E8F0', // Slate-200
+              textdark: '#64748B', // Slate-500,
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body class="bg-background text-textlight min-h-screen font-sans">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-primary focus:text-white focus:px-3 focus:py-2 focus:rounded-md">Saltar al contenido</a>
+
+    <header class="bg-secondary/80 backdrop-blur sticky top-0 z-50 shadow-lg">
+      <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-primary text-white">
+            <i data-lucide="rocket" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold">Planning Poker</h1>
+            <p class="text-xs text-textdark">Gestión Ágil con Supabase</p>
+          </div>
+        </div>
+        <nav class="flex items-center gap-2" aria-label="Principal">
+          <button data-tab="tab-team" class="tab-btn-new">Equipo</button>
+          <button data-tab="tab-sprints" class="tab-btn-new">Sprints</button>
+          <button data-tab="tab-stories" class="tab-btn-new">Historias</button>
+          <button data-tab="tab-estimate" class="tab-btn-new">Estimación</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-7xl p-4 space-y-8">
+      <!-- Alerts -->
+      <div id="alert" class="hidden rounded-xl p-3 text-sm" role="status"></div>
+
+      <!-- Config warning -->
+      <div id="config-warning" class="hidden rounded-xl border border-accent bg-amber-900/20 p-3 text-sm text-accent">
+        ⚠️ Debes configurar <code>config.js</code> con tus credenciales de Supabase (URL y anon key).
+      </div>
+
+      <!-- TEAM -->
+      <section id="tab-team" class="tab-panel">
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="md:col-span-2 space-y-6">
+            <div class="card-new">
+              <div class="card-header-new">
+                <h2 class="card-title-new"><i data-lucide="users" class="w-5 h-5 mr-2 text-primary"></i> Equipos</h2>
+              </div>
+              <div class="card-body-new space-y-4">
+                <form id="form-team" class="flex flex-col sm:flex-row gap-3" aria-label="Crear equipo">
+                  <input id="team-name" class="input-new" placeholder="Nombre del equipo" required />
+                  <button class="btn-new" type="submit"><i data-lucide="plus" class="w-4 h-4 mr-2"></i>Crear equipo</button>
+                </form>
+                <div id="teams-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+              </div>
+            </div>
+
+            <div class="card-new">
+              <div class="card-header-new">
+                <h3 class="card-title-new"><i data-lucide="user-plus" class="w-5 h-5 mr-2 text-primary"></i> Integrantes del equipo seleccionado</h3>
+              </div>
+              <div class="card-body-new space-y-3">
+                <form id="form-member" class="flex flex-col sm:flex-row gap-3" aria-label="Agregar integrante">
+                  <input id="member-name" class="input-new" placeholder="Nombre del integrante" required />
+                  <button class="btn-new" type="submit"><i data-lucide="plus" class="w-4 h-4 mr-2"></i>Agregar</button>
+                </form>
+                <ul id="members-list" class="divide-y divide-secondary/50"></ul>
+              </div>
+            </div>
+          </div>
+
+          <aside class="space-y-6">
+            <div class="card-new">
+              <div class="card-header-new">
+                <h3 class="card-title-new"><i data-lucide="info" class="w-5 h-5 mr-2 text-primary"></i> Ayuda rápida</h3>
+              </div>
+              <div class="card-body-new text-sm text-textdark space-y-2">
+                <p>1) Crea un <b>equipo</b> y selecciónalo.</p>
+                <p>2) Agrega <b>integrantes</b>.</p>
+                <p>3) Crea <b>sprints</b> y <b>historias</b>.</p>
+                <p>4) Ve a <b>Estimación</b> para aplicar Planning Poker.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SPRINTS -->
+      <section id="tab-sprints" class="tab-panel hidden">
+        <div class="card-new">
+          <div class="card-header-new">
+            <h2 class="card-title-new"><i data-lucide="calendar-check" class="w-5 h-5 mr-2 text-primary"></i> Sprints</h2>
+          </div>
+          <div class="card-body-new space-y-4">
+            <form id="form-sprint" class="grid sm:grid-cols-4 gap-3" aria-label="Crear sprint">
+              <input id="sprint-name" class="input-new sm:col-span-2" placeholder="Nombre del sprint" required />
+              <input id="sprint-start" type="date" class="input-new" required />
+              <input id="sprint-end" type="date" class="input-new" required />
+              <button class="btn-new sm:col-span-4" type="submit"><i data-lucide="plus" class='w-4 h-4 mr-2'></i>Crear sprint</button>
+            </form>
+            <div id="sprints-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STORIES -->
+      <section id="tab-stories" class="tab-panel hidden">
+        <div class="card-new">
+          <div class="card-header-new">
+            <h2 class="card-title-new"><i data-lucide="book-open" class="w-5 h-5 mr-2 text-primary"></i> Historias de usuario</h2>
+          </div>
+          <div class="card-body-new space-y-4">
+            <form id="form-story" class="grid sm:grid-cols-6 gap-3" aria-label="Crear historia">
+              <select id="story-sprint" class="input-new sm:col-span-2" required aria-label="Sprint">
+                <option value="">— Sprint —</option>
+              </select>
+              <input id="story-title" class="input-new sm:col-span-2" placeholder="Título" required />
+              <select id="story-priority" class="input-new" aria-label="Prioridad">
+                <option value="1">Baja</option>
+                <option value="2" selected>Media</option>
+                <option value="3">Alta</option>
+              </select>
+              <textarea id="story-description" class="input-new sm:col-span-6" rows="3" placeholder="Descripción"></textarea>
+              <button class="btn-new sm:col-span-6" type="submit"><i data-lucide="plus" class="w-4 h-4 mr-2"></i>Crear historia</button>
+            </form>
+            <div id="stories-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTIMATION -->
+      <section id="tab-estimate" class="tab-panel hidden">
+        <div class="card-new">
+          <div class="card-header-new">
+            <h2 class="card-title-new"><i data-lucide="bar-chart-2" class="w-5 h-5 mr-2 text-primary"></i> Planning Poker</h2>
+          </div>
+          <div class="card-body-new space-y-4">
+            <div class="grid sm:grid-cols-3 gap-3">
+              <select id="estimate-sprint" class="input-new" aria-label="Sprint para estimar">
+                <option value="">— Sprint —</option>
+              </select>
+              <select id="estimate-story" class="input-new sm:col-span-2" aria-label="Historia para estimar">
+                <option value="">— Historia —</option>
+              </select>
+            </div>
+
+            <div id="story-detail" class="text-sm text-textdark"></div>
+
+            <div>
+              <h3 class="font-semibold mb-3 text-textlight">Votos por integrante</h3>
+              <div id="votes-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+              <div class="flex flex-wrap items-center gap-3 mt-4">
+                <button id="btn-reveal" class="btn-new"><i data-lucide='eye' class='w-4 h-4 mr-2'></i>Revelar votos</button>
+                <button id="btn-reset-votes" class="btn-ghost-new"><i data-lucide='rotate-ccw' class='w-4 h-4 mr-2'></i>Reiniciar votos</button>
+              </div>
+              <div id="stats" class="mt-4 text-sm text-textlight"></div>
+              <div id="consensus" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal de Confirmación para Eliminar -->
+    <div id="modal-confirm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-secondary border border-secondary/50 rounded-xl p-6 m-4 max-w-md w-full">
+        <h3 class="text-lg font-semibold mb-2" id="modal-confirm-title">Confirmar eliminación</h3>
+        <p class="text-textdark mb-4" id="modal-confirm-message">¿Estás seguro de que deseas eliminar este elemento?</p>
+        <div class="flex gap-3 justify-end">
+          <button id="modal-confirm-cancel" class="btn-ghost-new">Cancelar</button>
+          <button id="modal-confirm-ok" class="btn-new bg-rose-600 hover:bg-rose-700">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Edición para Equipos -->
+    <div id="modal-edit-team" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-secondary border border-secondary/50 rounded-xl p-6 m-4 max-w-md w-full">
+        <h3 class="text-lg font-semibold mb-4">Editar Equipo</h3>
+        <form id="form-edit-team">
+          <input type="hidden" id="edit-team-id">
+          <input id="edit-team-name" class="input-new mb-4" placeholder="Nombre del equipo" required />
+          <div class="flex gap-3 justify-end">
+            <button type="button" id="modal-edit-team-cancel" class="btn-ghost-new">Cancelar</button>
+            <button type="submit" class="btn-new">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de Edición para Miembros -->
+    <div id="modal-edit-member" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-secondary border border-secondary/50 rounded-xl p-6 m-4 max-w-md w-full">
+        <h3 class="text-lg font-semibold mb-4">Editar Integrante</h3>
+        <form id="form-edit-member">
+          <input type="hidden" id="edit-member-id">
+          <input id="edit-member-name" class="input-new mb-4" placeholder="Nombre del integrante" required />
+          <div class="flex gap-3 justify-end">
+            <button type="button" id="modal-edit-member-cancel" class="btn-ghost-new">Cancelar</button>
+            <button type="submit" class="btn-new">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de Edición para Sprints -->
+    <div id="modal-edit-sprint" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-secondary border border-secondary/50 rounded-xl p-6 m-4 max-w-md w-full">
+        <h3 class="text-lg font-semibold mb-4">Editar Sprint</h3>
+        <form id="form-edit-sprint">
+          <input type="hidden" id="edit-sprint-id">
+          <input id="edit-sprint-name" class="input-new mb-3" placeholder="Nombre del sprint" required />
+          <input id="edit-sprint-start" type="date" class="input-new mb-3" required />
+          <input id="edit-sprint-end" type="date" class="input-new mb-4" required />
+          <div class="flex gap-3 justify-end">
+            <button type="button" id="modal-edit-sprint-cancel" class="btn-ghost-new">Cancelar</button>
+            <button type="submit" class="btn-new">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de Edición para Historias -->
+    <div id="modal-edit-story" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-secondary border border-secondary/50 rounded-xl p-6 m-4 max-w-md w-full">
+        <h3 class="text-lg font-semibold mb-4">Editar Historia</h3>
+        <form id="form-edit-story">
+          <input type="hidden" id="edit-story-id">
+          <select id="edit-story-sprint" class="input-new mb-3" aria-label="Sprint">
+            <option value="">— Sprint —</option>
+          </select>
+          <input id="edit-story-title" class="input-new mb-3" placeholder="Título" required />
+          <select id="edit-story-priority" class="input-new mb-3" aria-label="Prioridad">
+            <option value="1">Baja</option>
+            <option value="2" selected>Media</option>
+            <option value="3">Alta</option>
+          </select>
+          <textarea id="edit-story-description" class="input-new mb-4" rows="3" placeholder="Descripción"></textarea>
+          <div class="flex gap-3 justify-end">
+            <button type="button" id="modal-edit-story-cancel" class="btn-ghost-new">Cancelar</button>
+            <button type="submit" class="btn-new">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="py-6 text-center text-xs text-textdark">
+      Hecho con <span aria-label="amor">💜</span> y Supabase · Accesible y responsivo
+    </footer>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+    <script>lucide.createIcons();</script>
+  </body>
+</html>
